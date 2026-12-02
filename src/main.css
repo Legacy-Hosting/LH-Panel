@@ -1460,6 +1460,17 @@ footer a:hover {
   color: #62d79a;
   font-size: 10px;
 }
+.reauthorize-pill {
+  color: #f0a35e;
+  font-size: 10px;
+}
+.connection-warning,
+.domain-error {
+  color: #f0a35e;
+  font-size: 11px;
+  margin-top: 4px;
+  overflow-wrap: anywhere;
+}
 .connection-actions {
   display: flex;
   align-items: center;
@@ -3988,3 +3999,15 @@ footer a:hover {
     animation: none;
   }
 }
+
+.admin-certificate-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.certificate-row .firewall-ban-address small.domain-error {
+  display: block;
+  margin-top: 2px;
+}
+

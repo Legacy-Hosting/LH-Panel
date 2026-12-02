@@ -179,9 +179,26 @@ export function SettingsPage() {
                 <div>
                   <b>{connection.displayName}</b>
                   <span>{connection.zones} available zones</span>
+                  {connection.reauthorizationRequired && (
+                    <p className="connection-warning" role="alert">
+                      {connection.statusMessage ||
+                        "Cloudflare authorization expired or was revoked. Reconnect to resume DNS and certificate work."}
+                    </p>
+                  )}
                 </div>
                 <div className="connection-actions">
-                  <span className="connected-pill">Connected</span>
+                  {connection.reauthorizationRequired ? (
+                    <button
+                      className="secondary"
+                      onClick={connectCloudflare}
+                      disabled={busy === "cloudflare"}
+                      title="Authorize Legacy Hosting in Cloudflare again"
+                    >
+                      Reconnect
+                    </button>
+                  ) : (
+                    <span className="connected-pill">Connected</span>
+                  )}
                   <button
                     className="row-action danger-action"
                     onClick={() => disconnect("cloudflare", connection)}

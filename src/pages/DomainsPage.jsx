@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Cloud, Globe2, LoaderCircle, RefreshCw, ShieldCheck } from "lucide-react";
+import { Cloud, Globe2, LoaderCircle, RefreshCw, RotateCcw, ShieldCheck } from "lucide-react";
 import { panelApi } from "../api/client.js";
 
 function displayDate(value) {
@@ -11,10 +11,20 @@ function displayDate(value) {
   }).format(new Date(value));
 }
 
+function needsRetry(domain) {
+  return (
+    domain.status !== "active" ||
+    domain.proxyStatus === "error" ||
+    Boolean(domain.lastError)
+  );
+}
+
 export function DomainsPage() {
   const [domains, setDomains] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [retrying, setRetrying] = useState("");
+  const [notice, setNotice] = useState("");
 
   async function load() {
     setLoading(true);
@@ -26,6 +36,25 @@ export function DomainsPage() {
       setError(caught.message || "Could not load domains");
     } finally {
       setLoading(false);
+    }
+  }
+
+  async function retry(domain) {
+    setRetrying(domain.id);
+    setError("");
+    setNotice("");
+    try {
+      const response = await panelApi.retryDomainProvisioning(domain.id);
+      setNotice(
+        response.data?.certificateQueued
+          ? `${domain.hostname}: certificate setup queued.`
+          : `${domain.hostname}: DNS is active. A certificate is queued once a public route exists.`,
+      );
+      await load();
+    } catch (caught) {
+      setError(caught.message || `Could not retry ${domain.hostname}`);
+    } finally {
+      setRetrying("");
     }
   }
 
@@ -50,6 +79,7 @@ export function DomainsPage() {
         </button>
       </div>
       {error && <div className="data-error">{error}</div>}
+      {notice && <div className="settings-empty">{notice}</div>}
       <div className="resource-list">
         {!loading && domains.length === 0 && (
           <div className="empty-row">
@@ -66,6 +96,13 @@ export function DomainsPage() {
               <span>
                 {domain.recordType} → {domain.dnsTarget}
               </span>
+              {domain.lastError && (
+                <p className="domain-error" role="status">
+                  {domain.reauthorizationRequired
+                    ? "Cloudflare must be reconnected under Settings → Integrations."
+                    : domain.lastError}
+                </p>
+              )}
             </div>
             <div className="resource-detail">
               <small>Cloudflare DNS</small>
@@ -83,6 +120,25 @@ export function DomainsPage() {
               <small>Certificate expires</small>
               <b>{displayDate(domain.certificateExpiresAt)}</b>
             </div>
+            {needsRetry(domain) && (
+              <button
+                className="row-action"
+                onClick={() => retry(domain)}
+                disabled={retrying === domain.id || domain.reauthorizationRequired}
+                title={
+                  domain.reauthorizationRequired
+                    ? "Reconnect Cloudflare first"
+                    : "Retry DNS and certificate setup"
+                }
+                aria-label={`Retry ${domain.hostname}`}
+              >
+                {retrying === domain.id ? (
+                  <LoaderCircle className="spin" size={14} />
+                ) : (
+                  <RotateCcw size={14} />
+                )}
+              </button>
+            )}
           </div>
         ))}
       </div>

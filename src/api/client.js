@@ -29,6 +29,9 @@ const applicationErrors = {
   cloudflare_zone_not_connected: "The hostname must belong to a Cloudflare zone connected to this workspace.",
   application_or_domain_exists: "An application name or hostname is already in use. Choose a different name or hostname.",
   process_hostname_is_shared_alias: "This hostname is a shared application alias. Choose a different hostname for an independent process.",
+  cloudflare_reauthorization_required: "Cloudflare must be reconnected under Settings → Integrations before this can be retried.",
+  certificate_already_queued: "A certificate operation for this domain is already queued.",
+  certificate_scheduler_running: "A certificate check is already running. Try again in a moment.",
 };
 
 function errorMessage(payload, status) {
@@ -358,6 +361,12 @@ export const panelApi = {
     request(`/panel/nodes/${nodeId}`, { method: "DELETE" }),
   rotateNodeToken: (nodeId) =>
     request(`/panel/nodes/${nodeId}/rotate-token`, { method: "POST" }),
+  certificateScheduler: () => request("/panel/certificates/scheduler"),
+  runCertificateScheduler: () =>
+    request("/panel/certificates/scheduler/run", {
+      method: "POST",
+      body: JSON.stringify({}),
+    }),
   firewallBans: () => request("/panel/firewall/bans"),
   unbanFirewallAddress: (ipAddress, reason) =>
     request("/panel/firewall/bans/unban", {
@@ -365,6 +374,11 @@ export const panelApi = {
       body: JSON.stringify({ ipAddress, reason }),
     }),
   domains: () => request("/panel/domains"),
+  retryDomainProvisioning: (domainId) =>
+    request(`/panel/domains/${domainId}/retry-provisioning`, {
+      method: "POST",
+      body: JSON.stringify({}),
+    }),
   deployments: () => request("/panel/deployments"),
   deploymentLogs: (applicationId, commandId) =>
     request(`/panel/applications/${applicationId}/commands/${commandId}`),

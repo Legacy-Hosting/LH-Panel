@@ -39,6 +39,7 @@ import { MonitoringPage } from "./pages/MonitoringPage.jsx";
 import { AdminSettingsPage } from "./pages/AdminSettingsPage.jsx";
 import { AdminUsersPage } from "./pages/AdminUsersPage.jsx";
 import { AdminFirewallPage } from "./pages/AdminFirewallPage.jsx";
+import { AdminCertificatesPage } from "./pages/AdminCertificatesPage.jsx";
 import { PANEL_VERSION } from "./version.js";
 import { greetingForHour } from "./greeting.js";
 import {
@@ -102,7 +103,7 @@ function routeFromPathname(pathname = window.location.pathname) {
   }
 
   const adminMatch = normalized.match(
-    /^\/admin(?:\/(nodes|monitoring|firewall|users|settings))?$/,
+    /^\/admin(?:\/(nodes|monitoring|certificates|firewall|users|settings))?$/,
   );
   if (adminMatch) {
     return { page: "Admin", adminSection: adminMatch[1] || "nodes" };
@@ -842,6 +843,7 @@ function AdminPage({ section, team, onNavigate, onSupport }) {
       label: "Infrastructure monitoring",
       path: "/admin/monitoring",
     },
+    { id: "certificates", label: "Certificates", path: "/admin/certificates" },
     { id: "firewall", label: "Firewall", path: "/admin/firewall" },
     { id: "users", label: "Users", path: "/admin/users" },
     { id: "settings", label: "Platform access", path: "/admin/settings" },
@@ -866,6 +868,8 @@ function AdminPage({ section, team, onNavigate, onSupport }) {
       </div>
       {section === "monitoring" ? (
         <MonitoringPage team={team} infrastructure />
+      ) : section === "certificates" ? (
+        <AdminCertificatesPage />
       ) : section === "firewall" ? (
         <AdminFirewallPage />
       ) : section === "users" ? (
