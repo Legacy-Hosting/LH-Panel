@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.5 — 2026-12-04
+
+- Keep the domain retry button on the same line as the domain, after the certificate column.
+
 ## 1.1.4 — 2026-12-04
 
 - Explain node port conflicts on application create instead of reporting a name or hostname clash.
