@@ -28,6 +28,7 @@ const fieldLabels = {
 const applicationErrors = {
   cloudflare_zone_not_connected: "The hostname must belong to a Cloudflare zone connected to this workspace.",
   application_or_domain_exists: "An application name or hostname is already in use. Choose a different name or hostname.",
+  node_port_conflict: "The server could not reserve a port for this application. Try again, and contact support if it keeps failing.",
   process_hostname_is_shared_alias: "This hostname is a shared application alias. Choose a different hostname for an independent process.",
   cloudflare_reauthorization_required: "Cloudflare must be reconnected under Settings → Integrations before this can be retried.",
   certificate_already_queued: "A certificate operation for this domain is already queued.",
