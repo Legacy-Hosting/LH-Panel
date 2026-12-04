@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.4 — 2026-12-04
+
+- Explain node port conflicts on application create instead of reporting a name or hostname clash.
+- Update Vite to 8.4.1 (GHSA-587h-7wmj-h5pm).
+
 ## 1.1.3 — 2026-10-06
 
 - Normalize package-manager lock metadata for clean, reproducible Linux release builds.
