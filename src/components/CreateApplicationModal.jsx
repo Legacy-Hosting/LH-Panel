@@ -50,7 +50,7 @@ function parseArguments(value) {
 function parseCommand(value) {
   const [command, ...args] = parseArguments(value.trim());
   if (!command) return undefined;
-  if (!["npm", "pnpm", "yarn", "bun", "node"].includes(command))
+  if (!["npm", "pnpm", "yarn", "bun", "node", "dotnet"].includes(command))
     throw new Error(`Unsupported executable: ${command}`);
   return { command, args };
 }
@@ -615,7 +615,7 @@ export function CreateApplicationModal({ open, onClose, onCreated }) {
                               updateProcess(index, { executable: event.target.value })
                             }
                           >
-                            {['node', 'npm', 'pnpm', 'yarn', 'bun'].map((executable) => (
+                            {['node', 'npm', 'pnpm', 'yarn', 'bun', 'dotnet'].map((executable) => (
                               <option value={executable} key={executable}>{executable}</option>
                             ))}
                           </select>

@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.6 — 2026-12-12
+
+- Offer `dotnet` as a process executable and accept `dotnet` install, build and check commands when creating or editing an application.
+
 ## 1.1.5 — 2026-12-04
 
 - Keep the domain retry button on the same line as the domain, after the certificate column.
