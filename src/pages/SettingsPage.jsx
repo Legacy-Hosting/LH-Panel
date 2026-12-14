@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   Cloud,
   Database,
@@ -24,6 +24,7 @@ export function SettingsPage() {
   const integrationResult = new URLSearchParams(window.location.search).get(
     "integration",
   );
+  const resumedGithubInstall = useRef(false);
 
   useEffect(() => {
     if (!integrationResult) return;
@@ -59,6 +60,10 @@ export function SettingsPage() {
         "error",
         "This GitHub account is already linked to another Legacy Hosting account.",
       ],
+      github_installation_requested: [
+        "warning",
+        "An organization owner must approve the GitHub App. Connect GitHub again once it is approved.",
+      ],
       github_reauthorization_required: [
         "warning",
         "Your GitHub authorization expired. Connect GitHub again.",
@@ -74,6 +79,17 @@ export function SettingsPage() {
       "",
       `${url.pathname}${url.search}${url.hash}`,
     );
+
+    // Back from installing the GitHub App on github.com: finish the connection
+    // with a fresh, state-protected authorization.
+    if (
+      integrationResult === "github_installed" &&
+      !resumedGithubInstall.current
+    ) {
+      resumedGithubInstall.current = true;
+      feedback.notify("info", "GitHub App installed. Finishing the connection…");
+      connectGithub();
+    }
   }, [feedback, integrationResult]);
 
   useEffect(() => {

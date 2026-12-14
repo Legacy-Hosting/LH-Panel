@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.2 — 2026-12-14
+
+- After installing the GitHub App on github.com, Settings → Integrations finishes the GitHub connection on its own (needs LH-API 1.4.3). An install that waits for an organization owner's approval shows a message instead.
+
 ## 1.2.1 — 2026-12-14
 
 - Show the DigitalOcean integration and cluster management only to platform admins. Other workspaces create databases on the clusters Legacy Hosting offers.
