@@ -220,9 +220,9 @@ export function DatabasesPage({ team, isPlatformAdmin }) {
       {!loading && clusters.length === 0 && (
         <div className="settings-empty">
           No database cluster is available to this workspace yet.
-          {canAdminister
+          {isPlatformAdmin
             ? " Connect DigitalOcean under Settings → Integrations and add a cluster below."
-            : " Ask a workspace administrator to add one."}
+            : " Contact Legacy Hosting support."}
         </div>
       )}
       <div className="resource-list">
@@ -356,7 +356,7 @@ export function DatabasesPage({ team, isPlatformAdmin }) {
         ))}
       </div>
 
-      {canAdminister && (
+      {isPlatformAdmin && canAdminister && (
         <DigitalOceanClusters
           isPlatformAdmin={isPlatformAdmin}
           revision={doRevision}
@@ -746,8 +746,9 @@ function DigitalOceanClusters({ isPlatformAdmin, revision, onChanged }) {
         <div>
           <h2>DigitalOcean clusters</h2>
           <p>
-            Managed database clusters in your connected DigitalOcean accounts.
-            Add a MySQL cluster to the panel to create databases on it.
+            Platform admins only. Clusters in Legacy Hosting's DigitalOcean
+            account. A MySQL cluster added to the panel is offered to every
+            workspace for new databases.
           </p>
         </div>
         <button className="secondary" onClick={load} disabled={loading}>

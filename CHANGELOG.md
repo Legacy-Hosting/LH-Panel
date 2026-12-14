@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.1 — 2026-12-14
+
+- Show the DigitalOcean integration and cluster management only to platform admins. Other workspaces create databases on the clusters Legacy Hosting offers.
+
 ## 1.2.0 — 2026-12-14
 
 - New Databases page: create MySQL databases on an available cluster, show connection details (host, port, user, password, database, URI and CA as base64), rotate the password and delete databases.

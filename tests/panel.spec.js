@@ -1487,3 +1487,10 @@ test("databases show linked applications and their variable names", async ({ pag
   await expect(page.getByRole("dialog")).toContainText("Connect portal-db");
   await page.screenshot({ path: testInfo.outputPath("databases.png"), fullPage: true });
 });
+
+test("workspaces without platform admin do not manage DigitalOcean clusters", async ({ page }) => {
+  await mockApi(page, { isPlatformAdmin: false });
+  await page.goto("/databases");
+  await expect(page.getByText("portal_db_a1b2c3 · user u_portal_db_a1b2c3")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "DigitalOcean clusters" })).toHaveCount(0);
+});

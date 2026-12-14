@@ -16,6 +16,7 @@ export function SettingsPage() {
   const [github, setGithub] = useState([]);
   const [digitalOcean, setDigitalOcean] = useState([]);
   const [digitalOceanConfigured, setDigitalOceanConfigured] = useState(true);
+  const [digitalOceanAvailable, setDigitalOceanAvailable] = useState(false);
   const [githubUser, setGithubUser] = useState(null);
   const [githubInstallationUrl, setGithubInstallationUrl] = useState("");
   const [busy, setBusy] = useState("");
@@ -91,6 +92,9 @@ export function SettingsPage() {
           setDigitalOcean(digitalOceanConnections.data);
           setDigitalOceanConfigured(
             digitalOceanConnections.meta?.configured !== false,
+          );
+          setDigitalOceanAvailable(
+            digitalOceanConnections.meta?.available === true,
           );
         }
         setCloudflare(connections.data);
@@ -374,6 +378,7 @@ export function SettingsPage() {
           </div>
         </section>
 
+        {digitalOceanAvailable && (
         <section className="settings-card">
           <div className="settings-card-head">
             <div className="integration-icon digitalocean-icon">
@@ -385,8 +390,9 @@ export function SettingsPage() {
             </div>
           </div>
           <p className="settings-copy">
-            Connect a DigitalOcean team to create and manage managed database
-            clusters, and to offer databases to applications under Databases.
+            Platform admins only. Connect Legacy Hosting's DigitalOcean team to
+            manage database clusters. Every workspace can create databases on
+            the clusters added under Databases.
           </p>
           <div className="connection-list">
             {digitalOcean.map((connection) => (
@@ -454,6 +460,7 @@ export function SettingsPage() {
             Connect DigitalOcean
           </button>
         </section>
+        )}
       </div>
     </div>
   );
