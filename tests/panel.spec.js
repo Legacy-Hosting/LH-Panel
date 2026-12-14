@@ -629,6 +629,92 @@ async function mockApi(page, { isPlatformAdmin = true } = {}) {
           },
         ],
       },
+      "/api/v1/panel/databases": {
+        data: [
+          {
+            id: "77777777-7777-4777-8777-777777777777",
+            name: "portal-db",
+            databaseName: "portal_db_a1b2c3",
+            username: "u_portal_db_a1b2c3",
+            status: "ready",
+            lastError: null,
+            createdAt: "2026-12-14T10:00:00.000Z",
+            cluster: {
+              id: "88888888-8888-4888-8888-888888888888",
+              name: "legacy-hosting",
+              host: "db.example.test",
+              port: 25060,
+              region: "ams3",
+            },
+            links: [
+              {
+                id: "99999999-9999-4999-8999-999999999999",
+                applicationId: "33333333-3333-4333-8333-333333333333",
+                applicationName: "portal",
+                environmentNames: {
+                  host: "DB_HOST",
+                  port: "DB_PORT",
+                  username: "DB_USERNAME",
+                  password: "DB_PASSWORD",
+                  database: "DB_DATABASE",
+                  caBase64: "DB_CA_BASE64",
+                },
+              },
+            ],
+          },
+        ],
+        meta: {
+          clusters: [
+            {
+              id: "88888888-8888-4888-8888-888888888888",
+              name: "legacy-hosting",
+              engine: "mysql",
+              region: "ams3",
+              host: "db.example.test",
+              port: 25060,
+              shared: true,
+              ownedByTeam: true,
+            },
+          ],
+          defaultEnvironmentNames: {
+            host: "DB_HOST",
+            port: "DB_PORT",
+            username: "DB_USERNAME",
+            password: "DB_PASSWORD",
+            database: "DB_DATABASE",
+            caBase64: "DB_CA_BASE64",
+          },
+        },
+      },
+      "/api/v1/panel/digitalocean/resources": {
+        data: [
+          {
+            integrationId: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+            displayName: "Legacy Hosting",
+            error: null,
+            clusters: [
+              {
+                id: "do-cluster-1",
+                name: "legacy-hosting",
+                engine: "mysql",
+                version: "8",
+                region: "ams3",
+                status: "online",
+                size: "db-s-1vcpu-2gb",
+                nodes: 1,
+                host: "db.example.test",
+                port: 25060,
+                registeredClusterId: "88888888-8888-4888-8888-888888888888",
+                shared: true,
+              },
+            ],
+          },
+        ],
+      },
+      "/api/v1/integrations/digitalocean": {
+        data: [],
+        meta: { configured: true },
+      },
       "/api/v1/panel/notifications": { data: [], meta: { unread: 0 } },
     };
     await route.fulfill({
@@ -1387,4 +1473,17 @@ test("overview keeps node infrastructure inside administration", async ({ page }
   await expect(page.getByText("Node health")).toHaveCount(0);
   await expect(page.getByText("View nodes")).toHaveCount(0);
   await expect(page.getByText("Monitor deployments, nodes, and domains from one place.")).toHaveCount(0);
+});
+
+test("databases show linked applications and their variable names", async ({ page }, testInfo) => {
+  await mockApi(page);
+  await page.goto("/databases");
+  await expect(page.getByRole("heading", { level: 2, name: "Databases" })).toBeVisible();
+  await expect(page.getByText("portal_db_a1b2c3 · user u_portal_db_a1b2c3")).toBeVisible();
+  await expect(page.locator(".database-link").getByText("DB_CA_BASE64")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "DigitalOcean clusters" })).toBeVisible();
+  await page.screenshot({ path: testInfo.outputPath("databases-list.png"), fullPage: true });
+  await page.getByRole("button", { name: "Connect portal-db to an application" }).click();
+  await expect(page.getByRole("dialog")).toContainText("Connect portal-db");
+  await page.screenshot({ path: testInfo.outputPath("databases.png"), fullPage: true });
 });

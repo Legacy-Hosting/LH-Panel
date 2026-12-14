@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import {
   Cloud,
+  Database,
   ExternalLink,
   GitBranch,
   LoaderCircle,
@@ -13,6 +14,8 @@ export function SettingsPage() {
   const feedback = useFeedback();
   const [cloudflare, setCloudflare] = useState([]);
   const [github, setGithub] = useState([]);
+  const [digitalOcean, setDigitalOcean] = useState([]);
+  const [digitalOceanConfigured, setDigitalOceanConfigured] = useState(true);
   const [githubUser, setGithubUser] = useState(null);
   const [githubInstallationUrl, setGithubInstallationUrl] = useState("");
   const [busy, setBusy] = useState("");
@@ -30,6 +33,12 @@ export function SettingsPage() {
       ],
       cloudflare_failed: ["error", "Cloudflare could not be connected."],
       cloudflare_denied: ["warning", "Cloudflare access was not approved."],
+      digitalocean_connected: [
+        "success",
+        "DigitalOcean was connected successfully.",
+      ],
+      digitalocean_failed: ["error", "DigitalOcean could not be connected."],
+      digitalocean_denied: ["warning", "DigitalOcean access was not approved."],
       github_connected: ["success", "GitHub was connected successfully."],
       github_failed: ["error", "GitHub could not be connected."],
       github_denied: ["warning", "GitHub authorization was cancelled."],
@@ -73,9 +82,17 @@ export function SettingsPage() {
         const tasks = [
           panelApi.cloudflareConnections(),
           panelApi.githubConnections(),
+          panelApi.digitalOceanConnections().catch(() => null),
         ];
-        const [connections, githubConnections] = await Promise.all(tasks);
+        const [connections, githubConnections, digitalOceanConnections] =
+          await Promise.all(tasks);
         if (!active) return;
+        if (digitalOceanConnections) {
+          setDigitalOcean(digitalOceanConnections.data);
+          setDigitalOceanConfigured(
+            digitalOceanConnections.meta?.configured !== false,
+          );
+        }
         setCloudflare(connections.data);
         setGithub(githubConnections.data);
         setGithubUser(githubConnections.meta?.userConnection || null);
@@ -106,6 +123,22 @@ export function SettingsPage() {
     }
   }
 
+  async function connectDigitalOcean() {
+    setBusy("digitalocean");
+    setError("");
+    try {
+      const response = await panelApi.digitalOceanConnect(
+        "/settings/integrations",
+      );
+      window.location.assign(response.data.authorizationUrl);
+    } catch (caught) {
+      feedback.error(
+        caught.message || "Could not start DigitalOcean connection",
+      );
+      setBusy("");
+    }
+  }
+
   async function connectGithub() {
     setBusy("github");
     setError("");
@@ -122,7 +155,9 @@ export function SettingsPage() {
     const approved = await feedback.confirm({
       title: `Disconnect ${connection.displayName}?`,
       message:
-        provider === "github"
+        provider === "digitalocean"
+          ? "Legacy Hosting loses access to this DigitalOcean account. Clusters registered from it are removed from the panel. Nothing is deleted in DigitalOcean."
+          : provider === "github"
           ? "Your personal GitHub authorization and repository list will be removed. Existing applications and the organization App installation remain available for deploys."
           : "Legacy Hosting will lose access to these zones. Existing DNS records remain, but DNS and certificate changes require a new Cloudflare connection.",
       confirmLabel: "Disconnect",
@@ -133,7 +168,12 @@ export function SettingsPage() {
     setBusy(busyKey);
     setError("");
     try {
-      if (provider === "github") {
+      if (provider === "digitalocean") {
+        await panelApi.disconnectDigitalOcean(connection.id);
+        setDigitalOcean((current) =>
+          current.filter((item) => item.id !== connection.id),
+        );
+      } else if (provider === "github") {
         await panelApi.disconnectGithub();
         setGithubUser(null);
         setGithub([]);
@@ -332,6 +372,87 @@ export function SettingsPage() {
               </a>
             )}
           </div>
+        </section>
+
+        <section className="settings-card">
+          <div className="settings-card-head">
+            <div className="integration-icon digitalocean-icon">
+              <Database size={21} />
+            </div>
+            <div>
+              <h3>DigitalOcean</h3>
+              <p>Managed databases and account resources</p>
+            </div>
+          </div>
+          <p className="settings-copy">
+            Connect a DigitalOcean team to create and manage managed database
+            clusters, and to offer databases to applications under Databases.
+          </p>
+          <div className="connection-list">
+            {digitalOcean.map((connection) => (
+              <div className="connection-row" key={connection.id}>
+                <div>
+                  <b>{connection.displayName}</b>
+                  <span>
+                    {[connection.email, connection.scope && `scope: ${connection.scope}`]
+                      .filter(Boolean)
+                      .join(" · ") || "DigitalOcean team"}
+                  </span>
+                  {connection.reauthorizationRequired && (
+                    <p className="connection-warning" role="alert">
+                      DigitalOcean authorization expired or was revoked.
+                      Reconnect to manage databases again.
+                    </p>
+                  )}
+                </div>
+                <div className="connection-actions">
+                  {connection.reauthorizationRequired ? (
+                    <button
+                      className="secondary"
+                      onClick={connectDigitalOcean}
+                      disabled={busy === "digitalocean"}
+                    >
+                      Reconnect
+                    </button>
+                  ) : (
+                    <span className="connected-pill">Connected</span>
+                  )}
+                  <button
+                    className="row-action danger-action"
+                    onClick={() => disconnect("digitalocean", connection)}
+                    disabled={busy === `digitalocean-${connection.id}`}
+                    aria-label={`Disconnect DigitalOcean ${connection.displayName}`}
+                    title="Disconnect DigitalOcean"
+                  >
+                    {busy === `digitalocean-${connection.id}` ? (
+                      <LoaderCircle className="spin" size={14} />
+                    ) : (
+                      <Unplug size={14} />
+                    )}
+                  </button>
+                </div>
+              </div>
+            ))}
+            {digitalOcean.length === 0 && (
+              <p className="settings-empty">
+                {digitalOceanConfigured
+                  ? "No DigitalOcean account connected."
+                  : "DigitalOcean OAuth is not configured on the API yet."}
+              </p>
+            )}
+          </div>
+          <button
+            className="secondary settings-action"
+            onClick={connectDigitalOcean}
+            disabled={busy === "digitalocean" || !digitalOceanConfigured}
+          >
+            {busy === "digitalocean" ? (
+              <LoaderCircle className="spin" size={16} />
+            ) : (
+              <ExternalLink size={16} />
+            )}
+            Connect DigitalOcean
+          </button>
         </section>
       </div>
     </div>

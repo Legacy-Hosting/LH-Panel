@@ -290,6 +290,63 @@ export const panelApi = {
       method: "POST",
       body: JSON.stringify({ returnPath }),
     }),
+  digitalOceanConnections: () => request("/integrations/digitalocean"),
+  disconnectDigitalOcean: (integrationId) =>
+    request(`/integrations/digitalocean/${integrationId}`, { method: "DELETE" }),
+  digitalOceanConnect: (returnPath = "/settings/integrations") =>
+    request("/integrations/digitalocean/connect", {
+      method: "POST",
+      body: JSON.stringify({ returnPath }),
+    }),
+  databases: () => request("/panel/databases"),
+  createDatabase: (body) =>
+    request("/panel/databases", { method: "POST", body: JSON.stringify(body) }),
+  deleteDatabase: (databaseId) =>
+    request(`/panel/databases/${databaseId}`, { method: "DELETE" }),
+  databaseCredentials: (databaseId) =>
+    request(`/panel/databases/${databaseId}/credentials`),
+  rotateDatabasePassword: (databaseId) =>
+    request(`/panel/databases/${databaseId}/rotate-password`, {
+      method: "POST",
+      body: JSON.stringify({}),
+    }),
+  linkDatabase: (databaseId, body) =>
+    request(`/panel/databases/${databaseId}/links`, {
+      method: "POST",
+      body: JSON.stringify(body),
+    }),
+  updateDatabaseLink: (linkId, body) =>
+    request(`/panel/database-links/${linkId}`, {
+      method: "PATCH",
+      body: JSON.stringify(body),
+    }),
+  unlinkDatabase: (linkId) =>
+    request(`/panel/database-links/${linkId}`, { method: "DELETE" }),
+  registerDatabaseCluster: (body) =>
+    request("/panel/database-clusters", {
+      method: "POST",
+      body: JSON.stringify(body),
+    }),
+  unregisterDatabaseCluster: (clusterId) =>
+    request(`/panel/database-clusters/${clusterId}`, { method: "DELETE" }),
+  shareDatabaseCluster: (clusterId, shared) =>
+    request(`/panel/database-clusters/${clusterId}/sharing`, {
+      method: "PUT",
+      body: JSON.stringify({ shared }),
+    }),
+  digitalOceanResources: () => request("/panel/digitalocean/resources"),
+  digitalOceanDatabaseOptions: (integrationId) =>
+    request(`/panel/digitalocean/${integrationId}/database-options`),
+  createDigitalOceanCluster: (integrationId, body) =>
+    request(`/panel/digitalocean/${integrationId}/clusters`, {
+      method: "POST",
+      body: JSON.stringify(body),
+    }),
+  deleteDigitalOceanCluster: (integrationId, clusterId) =>
+    request(
+      `/panel/digitalocean/${integrationId}/clusters/${encodeURIComponent(clusterId)}`,
+      { method: "DELETE" },
+    ),
   githubConnections: () => request("/integrations/github"),
   disconnectGithub: () =>
     request("/integrations/github/user", { method: "DELETE" }),

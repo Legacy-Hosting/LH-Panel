@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.0 — 2026-12-14
+
+- New Databases page: create MySQL databases on an available cluster, show connection details (host, port, user, password, database, URI and CA as base64), rotate the password and delete databases.
+- Connect a database to an application with default variable names (`DB_HOST`, `DB_PORT`, `DB_USERNAME`, `DB_PASSWORD`, `DB_DATABASE`, `DB_CA_BASE64`) or your own, then restart the application to apply them. The application page lists connected databases and their variable names.
+- Connect DigitalOcean under Settings → Integrations, and list, create, register, share and delete DigitalOcean managed database clusters from the Databases page.
+
 ## 1.1.6 — 2026-12-12
 
 - Offer `dotnet` as a process executable and accept `dotnet` install, build and check commands when creating or editing an application.

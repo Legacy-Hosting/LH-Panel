@@ -7,6 +7,7 @@ import {
   ChevronDown,
   CircleHelp,
   Code2,
+  Database,
   GitBranch,
   Globe2,
   LayoutDashboard,
@@ -31,6 +32,7 @@ import { EditApplicationModal } from "./components/EditApplicationModal.jsx";
 import { NodesPage } from "./pages/NodesPage.jsx";
 import { TeamPage } from "./pages/TeamPage.jsx";
 import { DomainsPage } from "./pages/DomainsPage.jsx";
+import { DatabasesPage } from "./pages/DatabasesPage.jsx";
 import { ApplicationsPage } from "./pages/ApplicationsPage.jsx";
 import { DeploymentsPage } from "./pages/DeploymentsPage.jsx";
 import { NotificationMenu } from "./components/NotificationMenu.jsx";
@@ -51,6 +53,7 @@ const nav = [
   { label: "Overview", icon: LayoutDashboard, path: "/" },
   { label: "Applications", icon: Box, path: "/applications" },
   { label: "Domains", icon: Globe2, path: "/domains" },
+  { label: "Databases", icon: Database, path: "/databases" },
   { label: "Deployments", icon: GitBranch, path: "/deployments" },
   { label: "Monitoring", icon: Activity, path: "/monitoring" },
   { label: "Team", icon: Users, path: "/team" },
@@ -609,6 +612,11 @@ function App() {
             />
           ) : page === "Domains" ? (
             <DomainsPage />
+          ) : page === "Databases" ? (
+            <DatabasesPage
+              team={selectedTeam}
+              isPlatformAdmin={effectiveIsPlatformAdmin}
+            />
           ) : page === "Team" ? (
             <TeamPage team={selectedTeam} onTeamUpdated={refresh} />
           ) : page === "Deployments" ? (

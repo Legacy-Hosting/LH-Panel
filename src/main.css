@@ -4014,3 +4014,151 @@ footer a:hover {
   margin-top: 2px;
 }
 
+/* Databases */
+.digitalocean-icon {
+  background: #13283f;
+  color: #5aa8ff;
+}
+.heading-actions {
+  display: flex;
+  gap: 9px;
+  flex-wrap: wrap;
+}
+.databases-page .settings-empty {
+  margin-bottom: 14px;
+}
+.database-row {
+  grid-template-columns: 36px minmax(180px, 1.4fr) minmax(170px, 1fr) minmax(
+      110px,
+      0.6fr
+    ) auto;
+}
+.row-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+}
+.row-actions .secondary.compact {
+  min-height: 31px;
+  padding: 0 10px;
+  font-size: 11px;
+  white-space: nowrap;
+}
+.database-block {
+  border-bottom: 1px solid #22232b;
+}
+.database-block:last-child {
+  border-bottom: 0;
+}
+.database-block .resource-row {
+  border-bottom: 0;
+}
+.database-links {
+  display: grid;
+  gap: 6px;
+  padding: 0 17px 14px 66px;
+}
+.database-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border: 1px solid #292a34;
+  border-radius: 8px;
+  padding: 7px 8px 7px 12px;
+}
+.database-link b {
+  display: block;
+  font-size: 12px;
+  margin-bottom: 5px;
+}
+.env-name-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.env-name-list code,
+.credential-row code {
+  font: 10px ui-monospace, SFMono-Regular, Consolas, monospace;
+  color: #c9cad6;
+  background: #1a1b22;
+  border-radius: 5px;
+  padding: 2px 6px;
+}
+.database-modal {
+  width: min(620px, calc(100vw - 32px));
+}
+.text-button {
+  justify-self: start;
+  border: 0;
+  padding: 0;
+  background: none;
+  color: #a99aff;
+  font-size: 12px;
+  cursor: pointer;
+}
+.credential-list {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+.credential-row {
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr) 32px;
+  align-items: center;
+  gap: 10px;
+}
+.credential-row small {
+  color: var(--muted);
+  font-size: 11px;
+}
+.credential-row code {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: 7px 9px;
+}
+.digitalocean-section {
+  margin-top: 34px;
+}
+.digitalocean-account {
+  margin-bottom: 18px;
+}
+.digitalocean-account-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 9px;
+}
+.linked-database-environment {
+  margin-bottom: 7px;
+}
+.linked-database-environment .environment-key {
+  grid-template-columns: 18px minmax(100px, 0.7fr) minmax(120px, 1.6fr) 70px;
+}
+@media (max-width: 760px) {
+  .database-row {
+    grid-template-columns: 36px minmax(0, 1fr);
+  }
+  .database-row .resource-detail,
+  .database-row .row-actions {
+    grid-column: 2;
+    justify-content: flex-start;
+  }
+  .database-links {
+    padding-left: 17px;
+  }
+  .credential-row {
+    grid-template-columns: minmax(0, 1fr) 32px;
+  }
+  .credential-row small {
+    grid-column: 1 / -1;
+  }
+}
+.form-hint {
+  margin: 0;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.5;
+}

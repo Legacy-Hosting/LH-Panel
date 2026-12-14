@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import {
   Box,
   Copy,
+  Database,
   ExternalLink,
   FileKey2,
   GitBranch,
@@ -665,6 +666,18 @@ export function ApplicationsPage({
                 <div className="detail-section-head">
                   <div><h3>Environment</h3><p>Secret values are write-only and never returned by the API.</p></div>
                 </div>
+                {detail.databases?.length > 0 && (
+                  <div className="environment-list linked-database-environment">
+                    {detail.databases.map((linked) => (
+                      <div className="environment-key" key={linked.id}>
+                        <Database size={14} />
+                        <b>{linked.name}</b>
+                        <span>{Object.values(linked.environmentNames).join(", ")}</span>
+                        <span className="muted-text">database</span>
+                      </div>
+                    ))}
+                  </div>
+                )}
                 <div className="environment-list">
                   {detail.environment.length === 0 && <span className="muted-text">No custom variables.</span>}
                   {detail.environment.map((item) => (
