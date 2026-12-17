@@ -16,14 +16,14 @@
     "test:e2e": "playwright test"
   },
   "dependencies": {
-    "@simplewebauthn/browser": "14.0.0",
+    "@simplewebauthn/browser": "14.2.0",
     "@vitejs/plugin-react": "6.3.1",
-    "lucide-react": "1.88.0",
+    "lucide-react": "1.91.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "vite": "8.4.1"
+    "vite": "8.4.3"
   },
   "devDependencies": {
-    "@playwright/test": "1.65.2"
+    "@playwright/test": "1.66.0"
   }
 }
