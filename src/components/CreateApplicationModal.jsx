@@ -147,6 +147,23 @@ const defaultProcesses = [
   },
 ];
 
+const DATABASE_FIELDS = [
+  ["host", "Host"],
+  ["port", "Port"],
+  ["username", "Username"],
+  ["password", "Password"],
+  ["database", "Database name"],
+  ["caBase64", "CA certificate (base64)"],
+];
+const DEFAULT_DATABASE_NAMES = {
+  host: "DB_HOST",
+  port: "DB_PORT",
+  username: "DB_USERNAME",
+  password: "DB_PASSWORD",
+  database: "DB_DATABASE",
+  caBase64: "DB_CA_BASE64",
+};
+
 export function CreateApplicationModal({ open, onClose, onCreated }) {
   const feedback = useFeedback();
   const [nodes, setNodes] = useState([]);
@@ -168,6 +185,17 @@ export function CreateApplicationModal({ open, onClose, onCreated }) {
     buildCommand: "",
     checkCommands: "",
     persistentPaths: "",
+  });
+  const [databases, setDatabases] = useState([]);
+  const [databaseClusters, setDatabaseClusters] = useState([]);
+  const [databaseDefaults, setDatabaseDefaults] = useState(DEFAULT_DATABASE_NAMES);
+  const [database, setDatabase] = useState({
+    mode: "none",
+    databaseId: "",
+    clusterId: "",
+    name: "",
+    names: DEFAULT_DATABASE_NAMES,
+    customNames: false,
   });
   const [busy, setBusy] = useState(false);
   const [loadingRepositories, setLoadingRepositories] = useState(false);
@@ -206,10 +234,47 @@ export function CreateApplicationModal({ open, onClose, onCreated }) {
       .finally(() => {
         if (active) setLoadingRepositories(false);
       });
+    panelApi
+      .databases()
+      .then((response) => {
+        if (!active) return;
+        const ready = response.data.filter((item) => item.status === "ready");
+        const clusters = response.meta?.clusters || [];
+        const defaults = response.meta?.defaultEnvironmentNames || DEFAULT_DATABASE_NAMES;
+        setDatabases(ready);
+        setDatabaseClusters(clusters);
+        setDatabaseDefaults(defaults);
+        setDatabase((current) => ({
+          ...current,
+          databaseId: current.databaseId || ready[0]?.id || "",
+          clusterId: current.clusterId || clusters[0]?.id || "",
+          names: current.customNames ? current.names : defaults,
+        }));
+      })
+      .catch(() => {
+        if (!active) return;
+        setDatabases([]);
+        setDatabaseClusters([]);
+      });
     return () => {
       active = false;
     };
   }, [open]);
+
+  function databasePayload() {
+    if (database.mode === "none") return undefined;
+    const environmentNames = Object.fromEntries(
+      DATABASE_FIELDS.map(([field]) => [field, database.names[field].trim()]),
+    );
+    return database.mode === "existing"
+      ? { mode: "existing", databaseId: database.databaseId, environmentNames }
+      : {
+          mode: "new",
+          clusterId: database.clusterId,
+          name: database.name.trim(),
+          environmentNames,
+        };
+  }
 
   const selectedRepository = useMemo(
     () =>
@@ -323,9 +388,14 @@ export function CreateApplicationModal({ open, onClose, onCreated }) {
             type: file ? "file" : "directory",
           };
         }),
+        database: databasePayload(),
       });
       await onCreated();
-      feedback.success(`${form.name} was created and deployment was queued.`);
+      feedback.success(
+        database.mode === "new"
+          ? `${form.name} and its database were created, and deployment was queued.`
+          : `${form.name} was created and deployment was queued.`,
+      );
       onClose();
     } catch (caught) {
       feedback.error(caught.message || "Could not create application");
@@ -713,6 +783,136 @@ export function CreateApplicationModal({ open, onClose, onCreated }) {
                   <Plus size={15} /> Add process
                 </button>
               </div>
+            )}
+          </section>
+
+          <section className="deployment-advanced database-setup">
+            <h3>Database</h3>
+            <p>
+              Optional. The application receives the connection details as
+              environment variables from its first deploy.
+            </p>
+            <div className="segmented-choice" role="radiogroup" aria-label="Database">
+              {[
+                ["none", "No database"],
+                ["existing", "Use existing", databases.length === 0],
+                ["new", "Create new", databaseClusters.length === 0],
+              ].map(([mode, label, disabled]) => (
+                <label key={mode} className={database.mode === mode ? "active" : ""}>
+                  <input
+                    type="radio"
+                    name="database-mode"
+                    value={mode}
+                    checked={database.mode === mode}
+                    disabled={disabled}
+                    onChange={() => setDatabase((current) => ({ ...current, mode }))}
+                  />
+                  {label}
+                </label>
+              ))}
+            </div>
+            {database.mode === "existing" && (
+              <label>
+                <span>Database</span>
+                <select
+                  value={database.databaseId}
+                  onChange={(event) =>
+                    setDatabase((current) => ({ ...current, databaseId: event.target.value }))
+                  }
+                  required
+                >
+                  {databases.map((item) => (
+                    <option key={item.id} value={item.id}>
+                      {item.name} · {item.databaseName}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
+            {database.mode === "new" && (
+              <div className="form-grid">
+                <label>
+                  <span>Database name</span>
+                  <input
+                    required
+                    minLength={2}
+                    maxLength={40}
+                    pattern="[A-Za-z][A-Za-z0-9_\-]*"
+                    value={database.name}
+                    onChange={(event) =>
+                      setDatabase((current) => ({ ...current, name: event.target.value }))
+                    }
+                    placeholder={form.name || "my-app"}
+                  />
+                </label>
+                <label>
+                  <span>Cluster</span>
+                  <select
+                    value={database.clusterId}
+                    onChange={(event) =>
+                      setDatabase((current) => ({ ...current, clusterId: event.target.value }))
+                    }
+                    required
+                  >
+                    {databaseClusters.map((cluster) => (
+                      <option key={cluster.id} value={cluster.id}>
+                        {cluster.name}
+                        {cluster.region ? ` · ${cluster.region}` : ""}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              </div>
+            )}
+            {database.mode !== "none" && (
+              <>
+                <label className="setting-toggle compact-toggle">
+                  <input
+                    type="checkbox"
+                    checked={database.customNames}
+                    onChange={(event) =>
+                      setDatabase((current) => ({
+                        ...current,
+                        customNames: event.target.checked,
+                        names: event.target.checked ? current.names : databaseDefaults,
+                      }))
+                    }
+                  />
+                  <span>
+                    <b>Choose variable names</b>
+                    <small>
+                      {database.customNames
+                        ? "Use your own names for the database variables."
+                        : Object.values(databaseDefaults).join(", ")}
+                    </small>
+                  </span>
+                </label>
+                {database.customNames && (
+                  <div className="form-grid">
+                    {DATABASE_FIELDS.map(([field, label]) => (
+                      <label key={field}>
+                        <span>{label}</span>
+                        <input
+                          required
+                          maxLength={191}
+                          pattern="[A-Za-z_][A-Za-z0-9_]*"
+                          value={database.names[field]}
+                          onChange={(event) =>
+                            setDatabase((current) => ({
+                              ...current,
+                              names: { ...current.names, [field]: event.target.value },
+                            }))
+                          }
+                          spellCheck="false"
+                        />
+                      </label>
+                    ))}
+                  </div>
+                )}
+              </>
+            )}
+            {databases.length === 0 && databaseClusters.length === 0 && (
+              <small className="form-hint">No database cluster is available to this workspace yet.</small>
             )}
           </section>
 

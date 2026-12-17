@@ -4162,3 +4162,33 @@ footer a:hover {
   font-size: 11px;
   line-height: 1.5;
 }
+
+.segmented-choice {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.segmented-choice label {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 34px;
+  padding: 0 12px;
+  border: 1px solid #30313c;
+  border-radius: 8px;
+  font-size: 12px;
+  cursor: pointer;
+  color: #c9cad6;
+}
+.segmented-choice label.active {
+  border-color: #6f5cff;
+  color: #fff;
+  background: rgba(111, 92, 255, 0.12);
+}
+.segmented-choice input {
+  accent-color: #6f5cff;
+}
+.segmented-choice label:has(input:disabled) {
+  opacity: 0.45;
+  cursor: not-allowed;
+}

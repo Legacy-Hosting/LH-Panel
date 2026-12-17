@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.3.0 — 2026-12-17
+
+- New application: an optional Database section to use an existing database or create a new one, with default or custom variable names. The first deploy already has the database variables.
+
 ## 1.2.2 — 2026-12-14
 
 - After installing the GitHub App on github.com, Settings → Integrations finishes the GitHub connection on its own (needs LH-API 1.4.3). An install that waits for an organization owner's approval shows a message instead.

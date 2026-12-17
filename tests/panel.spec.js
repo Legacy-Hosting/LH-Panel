@@ -1494,3 +1494,39 @@ test("workspaces without platform admin do not manage DigitalOcean clusters", as
   await expect(page.getByText("portal_db_a1b2c3 · user u_portal_db_a1b2c3")).toBeVisible();
   await expect(page.getByRole("heading", { name: "DigitalOcean clusters" })).toHaveCount(0);
 });
+
+test("new application can create and connect a database", async ({ page }, testInfo) => {
+  await mockApi(page);
+  await page.goto("/");
+  await page.getByRole("button", { name: "New application" }).click();
+  const dialog = page.getByRole("dialog", { name: "New application" });
+  const repository = dialog.getByLabel("GitHub repository");
+  await expect(repository).toBeEnabled();
+  await dialog.getByLabel("Application name").fill("vaktleder");
+  await repository.selectOption("NextarchStudio/Bifrost");
+  await dialog.getByText("Create new", { exact: true }).click();
+  await dialog.getByLabel("Database name", { exact: true }).fill("vaktleder-db");
+  await dialog.getByText("Choose variable names").click();
+  await dialog.getByLabel("Host", { exact: true }).fill("MYSQL_HOST");
+  await dialog.locator(".database-setup").screenshot({ path: testInfo.outputPath("database-setup.png") });
+  const createRequest = page.waitForRequest(
+    (request) =>
+      new URL(request.url()).pathname === "/api/v1/panel/applications" &&
+      request.method() === "POST",
+  );
+  await dialog.getByRole("button", { name: "Create application" }).click();
+  const body = (await createRequest).postDataJSON();
+  expect(body.database).toEqual({
+    mode: "new",
+    clusterId: "88888888-8888-4888-8888-888888888888",
+    name: "vaktleder-db",
+    environmentNames: {
+      host: "MYSQL_HOST",
+      port: "DB_PORT",
+      username: "DB_USERNAME",
+      password: "DB_PASSWORD",
+      database: "DB_DATABASE",
+      caBase64: "DB_CA_BASE64",
+    },
+  });
+});
